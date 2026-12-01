@@ -50,23 +50,37 @@ function Notes() {
     }, [form])
 
     function handleChange(event) {
-    const { name, value } = event.target
+        const { name, value } = event.target
 
-    setForm({
-        ...form,
-        [name]: value
-    })
+        setForm({
+            ...form,
+            [name]: value
+        })
     }
 
-    function handleSubmit(event) {
-    event.preventDefault()
-
-    const title = form.title.trim()
-    const body = form.body.trim()
-
-    if (title === '' || body === '') {
-        return
-    }
+    async function handleSubmit(e) {
+        e.preventDefault()
+        const title = form.title.trim()
+        const body = form.body.trim()
+        if (title === '' || body === '') {
+            return
+        }
+        try {
+            const res = await fetch(API_URL + '/notes', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, body }),
+            })
+            if (!res.ok) {
+                throw new Error('The server answered ' + res.status)
+            }
+            const newNote = await res.json()
+            setNotes([...notes, newNote])
+            setForm({ title: '', body: '' })
+            titleRef.current.focus()
+        } catch (err) {
+            setError(err.message)
+        }
 
     const newNote = {
         id: Date.now(),
@@ -85,13 +99,13 @@ function Notes() {
         setNotes(notes.filter((note) => note.id !== id))
     }, [notes])
 
-  const visibleNotes = useMemo(() => {
-    return notes.filter((note) =>
-      note.title.toLowerCase().includes(search.toLowerCase())
-    )
-  }, [notes, search])
+    const visibleNotes = useMemo(() => {
+        return notes.filter((note) =>
+        note.title.toLowerCase().includes(search.toLowerCase())
+        )
+    }, [notes, search])
 
-  return (
+    return (
     <div className="grid min-h-screen grid-cols-[420px_1fr]">
         <aside className="sticky top-0 flex h-screen flex-col gap-5 bg-white px-8 py-9 shadow-[0_2px_4px_0_rgba(0,0,0,0.2),0_25px_50px_0_rgba(0,0,0,0.1)]">
             <h1 className="text-[72px] leading-none font-extralight text-[#b83f45]">
