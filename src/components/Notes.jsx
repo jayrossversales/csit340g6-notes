@@ -75,29 +75,31 @@ function Notes() {
                 throw new Error('The server answered ' + res.status)
             }
             const newNote = await res.json()
-            setNotes([...notes, newNote])
+            setNotes((prevNotes) => [...prevNotes, newNote])
             setForm({ title: '', body: '' })
             titleRef.current.focus()
+            setError('')
         } catch (err) {
             setError(err.message)
         }
-
-    const newNote = {
-        id: Date.now(),
-        title: title,
-        body: body
     }
 
-    setNotes([...notes, newNote])
+    const handleDelete = useCallback(async (id) => {
+        try {
+            const res = await fetch(API_URL + '/notes/' + id, {
+                method: 'DELETE',
+            })
 
-    setForm({ title: '', body: '' })
+            if (!res.ok) {
+                throw new Error('The server answered ' + res.status)
+            }
 
-    titleRef.current.focus()
-    }
-
-    const handleDelete = useCallback((id) => {
-        setNotes(notes.filter((note) => note.id !== id))
-    }, [notes])
+            setNotes((prevNotes) => prevNotes.filter((note) => note.id !== id))
+            setError('')
+        } catch (err) {
+            setError(err.message)
+        }
+    }, [])
 
     const visibleNotes = useMemo(() => {
         return notes.filter((note) =>
